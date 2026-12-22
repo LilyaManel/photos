@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mon Journal Photo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <h1>Mon Journal Photo</h1>
+        <p class="subtitle">Capturez vos moments, écrivez vos pensées</p>
+      </div>
+
+      <div class="toolbar">
+        <div class="filter-group">
+          <label for="dateFilter" class="filter-label">Chercher par jour</label>
+          <div class="date-input-wrap">
+            <input type="date" id="dateFilter" aria-label="Chercher par jour" />
+            <div class="calendar-popover-anchor">
+              <button
+                type="button"
+                id="toggleCalendarBtn"
+                class="btn btn-icon-bordeaux"
+                aria-expanded="false"
+                aria-haspopup="true"
+                aria-label="Ouvrir le calendrier"
+                title="Choisir une date dans le calendrier"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+              </button>
+
+              <div id="calendarPopover" class="calendar-popover hidden" role="dialog" aria-label="Calendrier">
+                <div class="calendar-header">
+                  <button
+                    type="button"
+                    id="calPrevBtn"
+                    class="cal-nav-btn"
+                    aria-label="Mois précédent"
+                  >
+                    ‹
+                  </button>
+                  <h2 id="calMonthTitle" class="cal-month-title"></h2>
+                  <button
+                    type="button"
+                    id="calNextBtn"
+                    class="cal-nav-btn"
+                    aria-label="Mois suivant"
+                  >
+                    ›
+                  </button>
+                </div>
+
+                <div class="calendar-weekdays" aria-hidden="true">
+                  <span>Lun</span>
+                  <span>Mar</span>
+                  <span>Mer</span>
+                  <span>Jeu</span>
+                  <span>Ven</span>
+                  <span>Sam</span>
+                  <span>Dim</span>
+                </div>
+
+                <div id="calendarDays" class="calendar-days">
+                  <!-- Jours du mois générés par app.js -->
+                </div>
+
+                <div class="calendar-footer">
+                  <button type="button" id="calClearBtn" class="btn btn-ghost cal-clear-btn hidden">
+                    Afficher tous les jours
+                  </button>
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              id="clearDateBtn"
+              class="btn btn-ghost hidden"
+              title="Afficher tous les jours"
+            >
+              Tout voir
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          id="favFilterBtn"
+          class="btn btn-outline-bordeaux"
+          aria-pressed="false"
+        >
+          <span class="heart-icon" aria-hidden="true">♥</span>
+          <span>Favoris</span>
+          <span id="favCountBadge" class="count-badge">0</span>
+        </button>
+
+        <button
+          type="button"
+          id="openAddModalBtn"
+          class="btn btn-bordeaux btn-add"
+          aria-label="Ajouter une photo"
+          title="Ajouter une photo et une pensée"
+        >
+          <span class="plus-sign" aria-hidden="true">+</span>
+          <span class="add-label">Ajouter</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div id="activeFiltersBar" class="active-filters hidden">
+      <span id="filterSummary"></span>
+    </div>
+
+    <section id="galleryGrid" class="gallery-grid" aria-label="Galerie de photos">
+      <!-- Les carrés photo sont injectés ici par app.js -->
+    </section>
+
+    <div id="emptyState" class="empty-state hidden">
+      <div class="empty-box">
+        <p id="emptyMessage" class="empty-title">Aucun souvenir pour le moment</p>
+        <p id="emptySubMessage" class="empty-sub">
+          Cliquez sur le bouton <strong>+</strong> pour ajouter votre première photo et vos pensées du jour.
+        </p>
+        <button type="button" id="emptyAddBtn" class="btn btn-bordeaux">
+          + Ajouter une photo
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal d'ajout / modification (+) -->
+  <div
+    id="addModal"
+    class="modal-backdrop hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="addModalTitle"
+  >
+    <div class="modal-card modal-add">
+      <button
+        type="button"
+        class="modal-close"
+        data-close-modal="addModal"
+        aria-label="Fermer"
+      >
+        &times;
+      </button>
+
+      <h2 id="addModalTitle" class="modal-title">Nouveau souvenir</h2>
+
+      <form id="addEntryForm" class="add-form">
+        <div class="form-group">
+          <label for="photoInput" class="form-label">Photo</label>
+          <label for="photoInput" class="upload-zone" id="uploadZone">
+            <input
+              type="file"
+              id="photoInput"
+              accept="image/*"
+              class="sr-only"
+            />
+            <div id="uploadPlaceholder" class="upload-placeholder">
+              <span class="upload-plus">+</span>
+              <span>Cliquez pour choisir une photo</span>
+            </div>
+            <img id="photoPreview" class="upload-preview hidden" alt="Aperçu de la photo" />
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label for="entryDate" class="form-label">Date de la photo</label>
+          <input type="date" id="entryDate" required />
+        </div>
+
+        <div class="form-group">
+          <label for="entryNote" class="form-label">Ce que je pense de cette journée ou de cette photo</label>
+          <textarea
+            id="entryNote"
+            rows="4"
+            placeholder="Écrivez vos pensées, un souvenir, une émotion..."
+            required
+          ></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button
+            type="button"
+            class="btn btn-ghost"
+            data-close-modal="addModal"
+          >
+            Annuler
+          </button>
+          <button type="submit" id="saveEntryBtn" class="btn btn-bordeaux">
+            Enregistrer
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de détail (photo à gauche, texte à droite, cœur seul, Modifier) -->
+  <div
+    id="detailModal"
+    class="modal-backdrop hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="detailDate"
+  >
+    <div class="modal-card modal-detail">
+      <button
+        type="button"
+        class="modal-close"
+        data-close-modal="detailModal"
+        aria-label="Fermer"
+      >
+        &times;
+      </button>
+
+      <div class="detail-layout">
+        <div class="detail-left">
+          <div class="detail-photo-box">
+            <img id="detailPhoto" src="" alt="Photo du souvenir" />
+          </div>
+        </div>
+
+        <div class="detail-right">
+          <div class="detail-meta">
+            <time id="detailDate" class="detail-date"></time>
+            <button
+              type="button"
+              id="detailFavBtn"
+              class="btn-heart-icon"
+              aria-pressed="false"
+              aria-label="Ajouter aux favoris"
+              title="Ajouter aux favoris"
+            >
+              <span id="detailHeartIcon" class="heart-symbol" aria-hidden="true">♡</span>
+            </button>
+          </div>
+
+          <div class="detail-note-wrap">
+            <p id="detailNote" class="detail-note"></p>
+          </div>
+
+          <div class="detail-footer">
+            <button
+              type="button"
+              id="editEntryBtn"
+              class="btn btn-bordeaux"
+            >
+              Modifier
+            </button>
+            <button
+              type="button"
+              id="deleteEntryBtn"
+              class="btn btn-delete"
+            >
+              Supprimer
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
